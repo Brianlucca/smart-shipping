@@ -1,11 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
-
-body {
-    font-family: "Ubuntu", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: 11 17 22;
+  --surface: 18 27 34;
+  --line: 31 44 54;
+  --fg: 230 238 242;
+  --muted: 138 160 173;
+  --accent: 45 212 191;
+  --ink: 4 32 28;
+  --danger: 248 113 113;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: 244 248 250;
+    --surface: 255 255 255;
+    --line: 219 229 234;
+    --fg: 15 27 34;
+    --muted: 82 103 122;
+    --accent: 13 148 136;
+    --ink: 255 255 255;
+    --danger: 220 38 38;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold transition-colors hover:bg-line/50 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-accent text-ink hover:bg-accent/90;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
