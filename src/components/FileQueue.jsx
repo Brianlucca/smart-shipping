@@ -2,24 +2,24 @@ import { Send, X } from "lucide-react";
 import FileIcon from "./FileIcon";
 import { formatBytes } from "../utils/format";
 
-export default function FileQueue({ items, maxBytes, maxFiles, overLimit, progress, sending, error, onRemove, onSend }) {
+export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, overBatch, progress, sending, error, onRemove, onSend }) {
   if (!items.length && !error) return null;
-  const canSend = items.some((i) => !i.tooBig) && !overLimit && !sending;
+  const canSend = items.some((i) => !i.reason) && !overLimit && !overBatch && !sending;
 
   return (
     <section className="rounded-card border border-line bg-surface p-5" aria-labelledby="queue-title">
       <h2 id="queue-title" className="mb-3 text-base font-semibold">
-        Para enviar ({items.length})
+        Prontos para enviar ({items.length})
       </h2>
 
       <ul className="divide-y divide-line">
-        {items.map(({ id, file, tooBig }) => (
+        {items.map(({ id, file, reason }) => (
           <li key={id} className="flex items-center gap-3 py-2">
             <FileIcon type={file.type} className="h-5 w-5 shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{file.name}</p>
-              <p className={`text-xs ${tooBig ? "text-danger" : "text-muted"}`}>
-                {tooBig ? `Acima de ${formatBytes(maxBytes)}, não será enviado` : formatBytes(file.size)}
+              <p className={`text-xs ${reason ? "text-danger" : "text-muted"}`}>
+                {reason || formatBytes(file.size)}
               </p>
             </div>
             <button
@@ -37,7 +37,12 @@ export default function FileQueue({ items, maxBytes, maxFiles, overLimit, progre
 
       {overLimit && (
         <p className="mt-3 text-sm text-danger" role="alert">
-          Máximo de {maxFiles} arquivos por envio. Remova alguns.
+          Dá para enviar até {maxFiles} arquivos por vez. Tire alguns da lista.
+        </p>
+      )}
+      {overBatch && (
+        <p className="mt-3 text-sm text-danger" role="alert">
+          Os arquivos juntos passam de {formatBytes(maxBatchBytes)}. Tire alguns da lista.
         </p>
       )}
       {error && (
