@@ -11,7 +11,7 @@ export default function SentFiles({ files, onDelete }) {
   return (
     <section className="rounded-card border border-line bg-surface p-5" aria-labelledby="sent-title">
       <h2 id="sent-title" className="mb-3 text-base font-semibold">
-        Disponíveis no celular
+        3. Já estão no celular
       </h2>
       <ul className="divide-y divide-line">
         {live.map((file) => (
@@ -20,7 +20,7 @@ export default function SentFiles({ files, onDelete }) {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{file.name}</p>
               <p className="text-xs text-muted">
-                {formatBytes(file.bytes)} · expira em{" "}
+                {formatBytes(file.bytes)} · some em{" "}
                 <span className="tabular-nums text-danger">{formatCountdown(file.expiresAt - now)}</span>
               </p>
             </div>
