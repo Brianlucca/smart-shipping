@@ -1,34 +1,47 @@
-# Smart Shipping — Frontend
+# Smart Shipping
 
-Envie arquivos do computador para o celular escaneando um QR Code. Sem login. Os arquivos somem em 5 minutos.
+Envie arquivos do computador para o celular escaneando um QR Code. Sem cadastro, sem cabo, sem instalar nada.
 
 > Projeto educacional e de portfólio. Não envie dados sensíveis.
 
-## Recursos
-- Arrastar, clicar ou colar (Ctrl+V) arquivos
-- QR Code + link copiável, botão de nova sessão (gera uma sessão nova de verdade)
-- Validação de tamanho antes de enviar, barra de progresso, remoção individual
-- Lista dos arquivos já enviados com contagem regressiva e botão de apagar
-- Tema escuro por padrão, claro automático (`prefers-color-scheme`), mobile first, acessível
+## Sobre o projeto
 
-## Rodando
-Precisa do [backend](https://github.com/Brianlucca/smart-shipping-backend) em `http://localhost:3000` (sem credenciais ele guarda em memória).
-```bash
-npm install
-npm run dev
-```
-Outro endereço de API: `VITE_API_URL=https://minha-api npm run dev`.
-Para testar com o celular na mesma rede, abra o front pelo IP do computador e libere essa origem no backend com `ALLOWED_ORIGINS=http://SEU_IP:5173`.
+Passar uma foto ou um PDF do computador para o celular costuma dar mais trabalho do que deveria: WhatsApp Web, e-mail para si mesmo, cabo USB, nuvem com login. O Smart Shipping resolve isso em três passos:
 
-## Estrutura
+1. Escolha os arquivos no computador (arrastar, clicar ou colar com Ctrl+V).
+2. Escaneie o QR Code com a câmera do celular.
+3. Baixe os arquivos no celular.
+
+Não existe conta nem login. Cada visita cria uma sessão temporária identificada por um link aleatório, e tudo some sozinho.
+
+## Princípios
+
+- **Temporário por padrão.** Os arquivos são apagados 5 minutos depois do envio e a sessão expira em 30 minutos.
+- **Sem fricção.** Não pede cadastro, não usa cookies e não exige app: funciona no navegador do celular.
+- **Acessível e responsivo.** Mobile first, tema escuro por padrão com tema claro automático, contraste AA, foco visível e respeito a `prefers-reduced-motion`.
+- **Claro para quem chega.** A tela explica o que é, mostra os passos e deixa visíveis os limites e o tempo restante.
+
+## O que ele faz
+
+- Arrastar, clicar ou colar arquivos.
+- QR Code com link copiável e opção de gerar uma sessão nova.
+- Validação de tipo e tamanho antes de enviar, com barra de progresso e remoção individual.
+- Lista dos arquivos enviados com contagem regressiva e botão de apagar.
+- Limites pensados para o armazenamento gratuito: 10 MB por arquivo e até 100 MB para vídeo.
+
+## Tecnologias
+
+React 19, Vite e Tailwind CSS no front. O [backend](https://github.com/Brianlucca/smart-shipping-backend) é uma API Express que guarda os arquivos no Cloudinary.
+
+## Organização do código
+
 ```
 src/
   components/  peças de interface (QrPanel, DropZone, FileQueue, SentFiles…)
-  hooks/       useSession, useFileQueue, useNow
+  hooks/       estado e regras de tela (useSession, useFileQueue, useNow)
   services/    chamadas HTTP
-  config/      URL da API
-  utils/       formatação
+  config/      URL da API e limites padrão
+  utils/       formatação e regras de arquivo
 ```
 
-## Time de agents
-Este repo traz um time para o Claude Code em `.claude/`: use `/time` em qualquer pedido. Veja `.claude/mesa/MESA.md`.
+Os dois repositórios formam um só produto: este cuida da experiência, o backend cuida das sessões, do armazenamento e da expiração.
