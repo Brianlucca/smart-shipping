@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { checkFile } from "../utils/fileRules";
 
 let nextId = 0;
 
-export function useFileQueue({ maxBytes, maxFiles }) {
+export function useFileQueue(limits) {
   const [items, setItems] = useState([]);
 
   const add = useCallback((fileList) => {
@@ -19,13 +20,15 @@ export function useFileQueue({ maxBytes, maxFiles }) {
     return () => window.removeEventListener("paste", onPaste);
   }, [add]);
 
-  const withStatus = items.map((i) => ({ ...i, tooBig: i.file.size > maxBytes }));
-  const sendable = withStatus.filter((i) => !i.tooBig);
+  const withStatus = items.map((i) => ({ ...i, reason: checkFile(i.file, limits) }));
+  const sendable = withStatus.filter((i) => !i.reason);
+  const batchBytes = sendable.reduce((sum, i) => sum + i.file.size, 0);
 
   return {
     items: withStatus,
     sendable,
-    overLimit: sendable.length > maxFiles,
+    overLimit: sendable.length > limits.maxFiles,
+    overBatch: batchBytes > limits.maxBatchBytes,
     add,
     remove,
     clear,
