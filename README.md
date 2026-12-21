@@ -1,92 +1,34 @@
-# Smart Shipping Frontend
-Smart Shipping is a frontend web application that allows users to upload files through a session-based system and generate a QR code for instant sharing. Files are temporarily stored and can be accessed via a session-specific URL.
+# Smart Shipping — Frontend
 
-⚠️ Files are automatically deleted after 5 minutes. This project is for educational and portfolio purposes only.
+Envie arquivos do computador para o celular escaneando um QR Code. Sem login. Os arquivos somem em 5 minutos.
 
-### Features
-📦 Drag-and-drop or manual file selection
+> Projeto educacional e de portfólio. Não envie dados sensíveis.
 
-🔐 Session-based access with unique QR code
+## Recursos
+- Arrastar, clicar ou colar (Ctrl+V) arquivos
+- QR Code + link copiável, botão de nova sessão (gera uma sessão nova de verdade)
+- Validação de tamanho antes de enviar, barra de progresso, remoção individual
+- Lista dos arquivos já enviados com contagem regressiva e botão de apagar
+- Tema escuro por padrão, claro automático (`prefers-color-scheme`), mobile first, acessível
 
-🔁 Refresh session to generate a new URL
-
-⏳ Files expire after 5 minutes
-
-📁 Supports multiple file types (max 20MB per file)
-
-🌐 Seamless integration with the <a href="https://github.com/Brianlucca/Smart-Shipping-BackEnd">Smart Shipping Backend</a>
-
-### Requirements
-Node.js (v16+ recommended)
-
-npm or yarn
-
-### Installation
-
-Clone the repository:
-```
-https://github.com/Brianlucca/Smart-Shipping.git
-````
-Install dependencies:
-```
+## Rodando
+Precisa do [backend](https://github.com/Brianlucca/smart-shipping-backend) em `http://localhost:3000` (sem credenciais ele guarda em memória).
+```bash
 npm install
-# or
-yarn
-````
-Start the development server
-```
 npm run dev
-# or
-yarn dev
-````
-### Environment Setup
-The application automatically detects the backend environment based on your local hostname.
+```
+Outro endereço de API: `VITE_API_URL=https://minha-api npm run dev`.
+Para testar com o celular na mesma rede, abra o front pelo IP do computador e libere essa origem no backend com `ALLOWED_ORIGINS=http://SEU_IP:5173`.
 
-``` js
-const determineBackendUrl = () => {
-  if (
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1'
-  ) {
-    return 'http://localhost:3000';
-  }
-  return 'https://smart-shipping.onrender.com';
-};
-````
-You don’t need to manually configure the backend URL — it switches automatically between local and production.
-Change only the last return to put the IP of your back end in production.
+## Estrutura
+```
+src/
+  components/  peças de interface (QrPanel, DropZone, FileQueue, SentFiles…)
+  hooks/       useSession, useFileQueue, useNow
+  services/    chamadas HTTP
+  config/      URL da API
+  utils/       formatação
+```
 
-
-### Usage
-
-Launch the frontend locally.
-
-It will fetch a unique session URL from the backend.
-
-You can drag files into the drop zone or use the file picker.
-
-A QR code is generated for the current session.
-
-Anyone with the session URL or QR can upload/download files (within 5 minutes).
-
-### Project Purpose
-
-This project is built for educational and portfolio purposes to demonstrate:
-
-Secure file handling with sessions.
-
-QR code generation.
-
-Cloudinary integration (via backend).
-
-UX-focused design with React and TailwindCSS.
-
-### Acknowledgments
-
-Built with <a href="https://react.dev/"> React</a> + <a href="https://v3.tailwindcss.com/">Tailwind CSS</a>
-
-QR Code: <a href="https://www.npmjs.com/package/qrcode.react">qrcode.react</a>
-
-Icons: <a href="https://lucide.dev/">Lucide</a>
-
-Toasts: <a href="https://www.npmjs.com/package/react-toastify">react-toastify</a>
+## Time de agents
+Este repo traz um time para o Claude Code em `.claude/`: use `/time` em qualquer pedido. Veja `.claude/mesa/MESA.md`.
