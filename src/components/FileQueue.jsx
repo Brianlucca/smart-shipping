@@ -1,11 +1,11 @@
-import { useState } from "react";
 import { Send } from "lucide-react";
 import PreviewModal from "./PreviewModal";
 import QueueItem from "./QueueItem";
 import { formatBytes } from "../utils/format";
+import { usePreview } from "../hooks/usePreview";
 
 export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, overBatch, progress, sending, error, sendLabel = "Enviar para o celular", onRemove, onSend }) {
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = usePreview(items);
   if (!items.length && !error) return null;
   const canSend = items.some((i) => !i.reason) && !overLimit && !overBatch && !sending;
 
@@ -17,7 +17,7 @@ export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, o
 
       <ul className="divide-y divide-line">
         {items.map(({ id, file, reason }) => (
-          <QueueItem key={id} file={file} reason={reason} disabled={sending} onRemove={() => onRemove(id)} onPreview={setPreview} />
+          <QueueItem key={id} id={id} file={file} reason={reason} disabled={sending} onRemove={() => onRemove(id)} onPreview={setPreview} />
         ))}
       </ul>
 

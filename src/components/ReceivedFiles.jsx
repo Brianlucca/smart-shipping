@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Download } from "lucide-react";
 import DownloadedBadge from "./DownloadedBadge";
 import FileRow from "./FileRow";
@@ -6,10 +5,11 @@ import PreviewModal from "./PreviewModal";
 import { useNow } from "../hooks/useNow";
 import { downloadLink } from "../services/api";
 import { formatBytes, formatCountdown } from "../utils/format";
+import { usePreview } from "../hooks/usePreview";
 
 export default function ReceivedFiles({ title, files, zipUrl, me }) {
   const now = useNow();
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = usePreview(files);
   if (!files.length) return null;
 
   return (

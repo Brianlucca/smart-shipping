@@ -1,14 +1,14 @@
-import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import DownloadedBadge from "./DownloadedBadge";
 import FileRow from "./FileRow";
 import PreviewModal from "./PreviewModal";
 import { useNow } from "../hooks/useNow";
 import { formatBytes, formatCountdown } from "../utils/format";
+import { usePreview } from "../hooks/usePreview";
 
 export default function SentFiles({ title, files, onDelete }) {
   const now = useNow();
-  const [preview, setPreview] = useState(null);
+  const [preview, setPreview] = usePreview(files);
   if (!files.length) return null;
 
   return (
