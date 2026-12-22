@@ -2,7 +2,7 @@ import { Send, X } from "lucide-react";
 import FileIcon from "./FileIcon";
 import { formatBytes } from "../utils/format";
 
-export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, overBatch, progress, sending, error, onRemove, onSend }) {
+export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, overBatch, progress, sending, error, sendLabel = "Enviar para o celular", onRemove, onSend }) {
   if (!items.length && !error) return null;
   const canSend = items.some((i) => !i.reason) && !overLimit && !overBatch && !sending;
 
@@ -60,7 +60,7 @@ export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, o
       {items.length > 0 && (
         <button type="button" className="btn btn-primary mt-4 w-full" onClick={onSend} disabled={!canSend}>
           <Send className="h-4 w-4" />
-          {sending ? `Enviando… ${progress}%` : "Enviar para o celular"}
+          {sending ? `Enviando… ${progress}%` : sendLabel}
         </button>
       )}
     </section>
