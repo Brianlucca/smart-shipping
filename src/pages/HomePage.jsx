@@ -38,7 +38,7 @@ export default function HomePage() {
     <>
       <Hero />
       <HowItWorks active={step} />
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-16 lg:grid-cols-[1fr_380px]">
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-16 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="order-2 lg:sticky lg:top-6 lg:self-start">
           <QrPanel
             session={session}
@@ -52,7 +52,7 @@ export default function HomePage() {
           />
         </div>
 
-        <div className="order-1 space-y-6">
+        <div className="order-1 min-w-0 space-y-6">
           <ReceivedFiles title="Chegaram do celular" files={received} zipUrl={zipUrl} me="pc" />
           <DropZone
             onFiles={queue.add}

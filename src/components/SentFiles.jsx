@@ -1,11 +1,14 @@
 import { Trash2 } from "lucide-react";
 import DownloadedBadge from "./DownloadedBadge";
-import FileIcon from "./FileIcon";
+import FileRow from "./FileRow";
+import PreviewModal from "./PreviewModal";
 import { useNow } from "../hooks/useNow";
 import { formatBytes, formatCountdown } from "../utils/format";
+import { usePreview } from "../hooks/usePreview";
 
 export default function SentFiles({ title, files, onDelete }) {
   const now = useNow();
+  const [preview, setPreview] = usePreview(files);
   if (!files.length) return null;
 
   return (
@@ -15,27 +18,27 @@ export default function SentFiles({ title, files, onDelete }) {
       </h2>
       <ul className="divide-y divide-line">
         {files.map((file) => (
-          <li key={file.id} className="flex items-center gap-3 py-2">
-            <FileIcon kind={file.kind} className="h-5 w-5 shrink-0 text-accent" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{file.name}</p>
-              <p className="text-xs text-muted">
-                {formatBytes(file.bytes)} · some em{" "}
-                <span className="tabular-nums text-danger">{formatCountdown(file.expiresAt - now)}</span>
-              </p>
-              {file.downloadedAt && <DownloadedBadge />}
-            </div>
-            <button
-              type="button"
-              onClick={() => onDelete(file.id)}
-              aria-label={`Apagar ${file.name}`}
-              className="icon-btn hover:text-danger"
-            >
+          <FileRow
+            key={file.id}
+            file={file}
+            onPreview={setPreview}
+            meta={
+              <>
+                <span className="block text-xs text-muted">
+                  {formatBytes(file.bytes)} · some em{" "}
+                  <span className="tabular-nums text-danger">{formatCountdown(file.expiresAt - now)}</span>
+                </span>
+                {file.downloadedAt && <DownloadedBadge />}
+              </>
+            }
+          >
+            <button type="button" onClick={() => onDelete(file.id)} aria-label={`Apagar ${file.name}`} className="icon-btn hover:text-danger">
               <Trash2 className="h-4 w-4" />
             </button>
-          </li>
+          </FileRow>
         ))}
       </ul>
+      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
     </section>
   );
 }
