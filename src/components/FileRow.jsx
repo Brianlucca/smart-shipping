@@ -29,7 +29,7 @@ export default function FileRow({ file, meta, onPreview, children }) {
         </span>
         <span className="min-w-0 flex-1">
           {canPreview && <span className="sr-only">Ver </span>}
-          <span className="line-clamp-2 break-all text-sm font-medium">{file.name}</span>
+          <span className={`break-all text-sm font-medium ${canPreview ? "line-clamp-2" : "block"}`}>{file.name}</span>
           {meta}
         </span>
       </Area>

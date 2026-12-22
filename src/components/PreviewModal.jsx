@@ -5,7 +5,7 @@ function Media({ file }) {
   if (file.kind === "image") return <img src={file.url} alt={file.name} className={className} />;
   if (file.kind === "video") return <video src={file.url} controls autoPlay className={className} />;
   if (file.kind === "audio") return <audio src={file.url} controls className="w-full" />;
-  return <iframe src={file.url} title={file.name} className="h-[70vh] w-full rounded-lg bg-white" />;
+  return <iframe src={file.url} title={file.name} className="h-[55vh] w-full rounded-lg bg-white" />;
 }
 
 export default function PreviewModal({ file, onClose }) {
