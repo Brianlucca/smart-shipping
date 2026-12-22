@@ -1,65 +1,58 @@
-import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, RefreshCcw } from "lucide-react";
-import { useNow } from "../hooks/useNow";
-import { formatCountdown } from "../utils/format";
+import { RefreshCcw } from "lucide-react";
+import CopyButton from "./CopyButton";
+import PairCode from "./PairCode";
+import PasswordSetting from "./PasswordSetting";
+import SessionStatus from "./SessionStatus";
+import { sessionPath } from "../utils/route";
 
-export default function QrPanel({ session, state, error, sentCount = 0, onRenew }) {
-  const now = useNow();
-  const [copied, setCopied] = useState(false);
+const MESSAGES = {
+  loading: "Gerando QR…",
+  expired: "Este QR expirou. Toque em Novo QR.",
+};
+
+export default function QrPanel({ session, state, error, sent, downloaded, received, onRenew, onPassword }) {
   const ready = state === "ready" && session;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(session.url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt("Copie o link e abra no celular:", session.url);
-    }
-  };
+  const link = ready ? `${window.location.origin}${sessionPath(session.id)}` : "";
 
   return (
     <section className="rounded-card border border-line bg-surface p-6 text-center" aria-labelledby="qr-title">
       <h2 id="qr-title" className="mb-1 text-lg font-semibold">
-        <span className="text-muted">2. </span>Escaneie com o celular
+        <span className="text-muted">2. </span>
+        <span className="sm:hidden">Mostre este QR</span>
+        <span className="hidden sm:inline">Escaneie com o celular</span>
       </h2>
-      <p className="mb-4 text-sm text-muted">Abra a câmera do celular e aponte para o código. Não precisa instalar nada.</p>
+      <p className="mb-4 text-sm text-muted">
+        <span className="sm:hidden">No outro aparelho, abra a câmera e aponte para o código.</span>
+        <span className="hidden sm:inline">Abra a câmera do celular e aponte para o código.</span> Não precisa instalar nada.
+      </p>
 
       <div className="mx-auto grid aspect-square w-full max-w-[260px] place-items-center rounded-2xl bg-white p-3">
         {ready ? (
-          <QRCodeSVG value={session.url} size={236} className="h-full w-full" title="QR Code da sessão" />
+          <QRCodeSVG value={link} size={236} className="h-full w-full" title="QR Code da sessão" />
         ) : (
           <p className="px-4 text-sm text-slate-600" role="status">
-            {state === "loading" && "Gerando código…"}
-            {state === "expired" && "Este código expirou. Toque em Novo código."}
-            {state === "error" && (error || "Não foi possível gerar o código. Tente de novo.")}
+            {MESSAGES[state] || error || "Não foi possível gerar o QR. Tente de novo."}
           </p>
         )}
       </div>
 
-      {ready && (
-        <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
-          <span role="status" className={`inline-flex items-center gap-1.5 font-semibold ${sentCount ? "text-accent" : "text-fg"}`}>
-            <span className={`h-2 w-2 rounded-full ${sentCount ? "bg-accent" : "animate-pulse bg-muted"}`} aria-hidden="true" />
-            {sentCount ? `Enviado: ${sentCount} no celular` : "Aguardando envio"}
-          </span>
-          <span className="text-muted">
-            · código válido por <span className="tabular-nums">{formatCountdown(session.expiresAt - now)}</span>
-          </span>
-        </p>
-      )}
+      {ready && <SessionStatus expiresAt={session.expiresAt} sent={sent} downloaded={downloaded} received={received} />}
 
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <button type="button" className="btn" onClick={copy} disabled={!ready}>
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          {copied ? "Link copiado" : "Copiar link"}
-        </button>
+        <CopyButton value={link} label="Copiar link" copiedLabel="Link copiado" disabled={!ready} />
         <button type="button" className="btn" onClick={onRenew} disabled={state === "loading"}>
           <RefreshCcw className={`h-4 w-4 ${state === "loading" ? "animate-spin" : ""}`} />
-          Novo código
+          Novo QR
         </button>
       </div>
+
+      {ready && (
+        <>
+          <PairCode key={session.id} sessionId={session.id} />
+          <PasswordSetting key={`password-${session.id}`} active={session.passwordRequired} onChange={onPassword} />
+        </>
+      )}
     </section>
   );
 }
