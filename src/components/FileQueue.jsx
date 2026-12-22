@@ -1,8 +1,11 @@
-import { Send, X } from "lucide-react";
-import FileIcon from "./FileIcon";
+import { useState } from "react";
+import { Send } from "lucide-react";
+import PreviewModal from "./PreviewModal";
+import QueueItem from "./QueueItem";
 import { formatBytes } from "../utils/format";
 
 export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, overBatch, progress, sending, error, sendLabel = "Enviar para o celular", onRemove, onSend }) {
+  const [preview, setPreview] = useState(null);
   if (!items.length && !error) return null;
   const canSend = items.some((i) => !i.reason) && !overLimit && !overBatch && !sending;
 
@@ -14,24 +17,7 @@ export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, o
 
       <ul className="divide-y divide-line">
         {items.map(({ id, file, reason }) => (
-          <li key={id} className="flex items-center gap-3 py-2">
-            <FileIcon type={file.type} className="h-5 w-5 shrink-0 text-muted" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{file.name}</p>
-              <p className={`text-xs ${reason ? "text-danger" : "text-muted"}`}>
-                {reason || formatBytes(file.size)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onRemove(id)}
-              disabled={sending}
-              aria-label={`Remover ${file.name}`}
-              className="grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-line/50 hover:text-fg"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </li>
+          <QueueItem key={id} file={file} reason={reason} disabled={sending} onRemove={() => onRemove(id)} onPreview={setPreview} />
         ))}
       </ul>
 
@@ -63,6 +49,7 @@ export default function FileQueue({ items, maxBatchBytes, maxFiles, overLimit, o
           {sending ? `Enviando… ${progress}%` : sendLabel}
         </button>
       )}
+      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
     </section>
   );
 }

@@ -40,3 +40,5 @@ Pronto = lint/build/testes ok, revisor APROVADO, qa PASSOU, cliente aprova. Sem 
 [arquiteto] plano das 7 funcoes; pagina do celular vai para o front em /s/:id
 [dev-backend] B1-B4 ok, npm test 40/40; nao testado no Cloudinary real
 [dev-frontend] F1-F3 ok, lint/build verdes; nao testado em Android real
+
+[dev] 22/12: corrigido grid no celular (grid-cols-1) e previa dos arquivos na fila/enviados (FileRow)

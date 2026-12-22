@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import DownloadedBadge from "./DownloadedBadge";
-import Thumbnail from "./Thumbnail";
+import FileRow from "./FileRow";
 import PreviewModal from "./PreviewModal";
 import { useNow } from "../hooks/useNow";
 import { downloadLink } from "../services/api";
@@ -25,22 +25,24 @@ export default function ReceivedFiles({ title, files, zipUrl, me }) {
       )}
       <ul className="divide-y divide-line">
         {files.map((file) => (
-          <li key={file.id} className="flex items-center gap-3 py-2">
-            <Thumbnail file={file} onPreview={setPreview} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium" title={file.name}>
-                {file.name}
-              </p>
-              <p className="text-xs text-muted">
-                {formatBytes(file.bytes)} · some em{" "}
-                <span className="tabular-nums text-danger">{formatCountdown(file.expiresAt - now)}</span>
-              </p>
-              {file.downloadedAt && <DownloadedBadge />}
-            </div>
+          <FileRow
+            key={file.id}
+            file={file}
+            onPreview={setPreview}
+            meta={
+              <>
+                <span className="block text-xs text-muted">
+                  {formatBytes(file.bytes)} · some em{" "}
+                  <span className="tabular-nums text-danger">{formatCountdown(file.expiresAt - now)}</span>
+                </span>
+                {file.downloadedAt && <DownloadedBadge />}
+              </>
+            }
+          >
             <a className={`btn shrink-0 px-3 ${file.downloadedAt ? "" : "btn-primary"}`} href={downloadLink(file.downloadUrl, me)} aria-label={`Baixar ${file.name}`}>
               Baixar
             </a>
-          </li>
+          </FileRow>
         ))}
       </ul>
       {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}

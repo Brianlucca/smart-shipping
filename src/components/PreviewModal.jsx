@@ -26,7 +26,13 @@ export default function PreviewModal({ file, onClose }) {
       <button type="button" className="btn mb-2 w-full" onClick={() => ref.current.close()}>
         Fechar
       </button>
+      <p className="mb-2 break-all text-sm">{file.name}</p>
       <Media file={file} />
+      {file.kind === "pdf" && (
+        <a className="btn mt-2 w-full" href={file.url} target="_blank" rel="noopener noreferrer">
+          Não apareceu? Abrir o PDF
+        </a>
+      )}
     </dialog>
   );
 }
